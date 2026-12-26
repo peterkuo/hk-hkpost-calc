@@ -1,0 +1,1849 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Hongkong Post Local Rate — offline calculator for Hong Kong Small Letter, Large Letter, Packet, and EC-Get (易寄取) dimensions, weight, and 2025–2026 postage rates.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hongkong Post Local Rate">
+  <meta property="og:description" content="Calculate Hong Kong local Small Letter, Large Letter, Packet, and EC-Get postage rates by weight and dimensions offline.">
+  <title>Hongkong Post Local Rate</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "PingFang HK", "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="ec"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="over"] { background: var(--danger-soft); color: var(--danger) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#bestPrice {
+  font-size: clamp(2.1rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.hero-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.82rem }
+
+.tier-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tier-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 9px 10px;
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  min-width: 0;
+}
+
+.tier-cell[data-best="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.tier-cell[data-eligible="false"] {
+  opacity: 0.72;
+}
+
+.tier-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.tier-name {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.tier-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  white-space: nowrap;
+}
+
+.tier-price {
+  font-size: 1.06rem;
+  color: var(--ink);
+}
+
+.tier-note {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 4px;
+  min-height: 52px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong { font-size: 0.88rem }
+.seg-btn small { font-size: 0.69rem; color: var(--muted); line-height: 1.2; font-variant-numeric: tabular-nums }
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.seg-btn[aria-pressed="true"] small { color: #e6eee9 }
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 52px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"], .dim-box input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+.quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill-sm {
+  flex: 1 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.dim-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dim-box {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.dim-box > span, .dim-box > label {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.mini-step {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 4px;
+  align-items: center;
+}
+
+.mini-step button {
+  min-width: 44px;
+  padding: 6px 4px;
+  font-weight: 700;
+}
+
+.opt-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn, .toggle-btn {
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 8px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"], .toggle-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#fitSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .tier-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .dim-grid { grid-template-columns: 1fr }
+  .opt-grid { grid-template-columns: 1fr }
+  .mode-row { grid-template-columns: 1fr }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share { display: block; width: 100%; margin-top: .75rem; background: var(--soft); font-weight: 600; overflow-wrap: anywhere }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">Hongkong Post Local Rate</strong>
+          <span class="region-badge" data-text="regionBadge">HK Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Lowest eligible postage</span>
+        <span id="statusPill" class="status-pill" data-status="ok">Eligible</span>
+      </div>
+      <div class="hero-metric">
+        <output id="bestPrice" dir="ltr">HK$5.6</output>
+        <span id="bestService" class="sub-metric">Large Letter (G)</span>
+      </div>
+      <div class="hero-foot">
+        <span id="bestPosting" class="muted">Postbox or Counter</span>
+        <strong id="ecTipText" class="muted"></strong>
+      </div>
+
+      <div class="tier-grid" id="tierGrid">
+        <article class="tier-cell" data-tier="smallLetter">
+          <div class="tier-top">
+            <span class="tier-name" data-text="svc_smallLetter">Small Letter (P)</span>
+            <span class="tier-badge" id="badgeSmall" hidden></span>
+          </div>
+          <strong class="tier-price num" id="priceSmall" dir="ltr">—</strong>
+          <small class="tier-note" id="noteSmall"></small>
+        </article>
+        <article class="tier-cell" data-tier="largeLetter">
+          <div class="tier-top">
+            <span class="tier-name" data-text="svc_largeLetter">Large Letter (G)</span>
+            <span class="tier-badge" id="badgeLarge" hidden></span>
+          </div>
+          <strong class="tier-price num" id="priceLarge" dir="ltr">—</strong>
+          <small class="tier-note" id="noteLarge"></small>
+        </article>
+        <article class="tier-cell" data-tier="packet">
+          <div class="tier-top">
+            <span class="tier-name" data-text="svc_packet">Packet (E)</span>
+            <span class="tier-badge" id="badgePacket" hidden></span>
+          </div>
+          <strong class="tier-price num" id="pricePacket" dir="ltr">—</strong>
+          <small class="tier-note" id="notePacket"></small>
+        </article>
+        <article class="tier-cell" data-tier="ecGet">
+          <div class="tier-top">
+            <span class="tier-name" data-text="svc_ecGet">EC-Get (易寄取)</span>
+            <span class="tier-badge" id="badgeEc" hidden></span>
+          </div>
+          <strong class="tier-price num" id="priceEc" dir="ltr">—</strong>
+          <small class="tier-note" id="noteEc"></small>
+        </article>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="presetsLabel">Quick presets</span>
+        <div class="preset-grid" role="group">
+          <button type="button" class="seg-btn" data-preset="dl">
+            <strong data-text="preset_dl">DL Envelope</strong>
+            <small dir="ltr">220×110×3 · 20g</small>
+          </button>
+          <button type="button" class="seg-btn" data-preset="a4">
+            <strong data-text="preset_a4">A4 Flat</strong>
+            <small dir="ltr">297×210×8 · 80g</small>
+          </button>
+          <button type="button" class="seg-btn" data-preset="bubble">
+            <strong data-text="preset_bubble">Bubble Mailer</strong>
+            <small dir="ltr">250×180×25 · 180g</small>
+          </button>
+          <button type="button" class="seg-btn" data-preset="box">
+            <strong data-text="preset_box">Parcel Box</strong>
+            <small dir="ltr">240×180×120 · 750g</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="weightInput" class="label" data-text="weightLabel">Weight (g)</label>
+        <div class="stepper">
+          <button id="weightDown" type="button" aria-label="-10g">−10</button>
+          <input id="weightInput" type="number" inputmode="numeric" min="1" max="25000" step="1" value="80">
+          <button id="weightUp" type="button" aria-label="+10g">+10</button>
+        </div>
+        <div class="quick-pills" role="group">
+          <button type="button" class="pill-sm" data-weight="25">25g</button>
+          <button type="button" class="pill-sm" data-weight="50">50g</button>
+          <button type="button" class="pill-sm" data-weight="100">100g</button>
+          <button type="button" class="pill-sm" data-weight="250">250g</button>
+          <button type="button" class="pill-sm" data-weight="500">500g</button>
+          <button type="button" class="pill-sm" data-weight="1000">1kg</button>
+          <button type="button" class="pill-sm" data-weight="2000">2kg</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="dimsLabel">Dimensions L × W × H (mm)</span>
+        <div class="dim-grid">
+          <label class="dim-box">
+            <span data-text="dimL">Length</span>
+            <input id="lenInput" type="number" inputmode="numeric" min="1" max="2000" step="1" value="297">
+          </label>
+          <label class="dim-box">
+            <span data-text="dimW">Width</span>
+            <input id="widInput" type="number" inputmode="numeric" min="1" max="2000" step="1" value="210">
+          </label>
+          <div class="dim-box">
+            <label for="thickInput" data-text="dimH">Thick / H</label>
+            <div class="mini-step">
+              <button id="thickDown" type="button" aria-label="-1mm">−</button>
+              <input id="thickInput" type="number" inputmode="numeric" min="1" max="1000" step="1" value="8">
+              <button id="thickUp" type="button" aria-label="+1mm">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="opt-grid">
+        <div class="field">
+          <span class="label" data-text="ecChannelLabel">EC-Get collection point</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-channel="ipostal" data-text="channel_ipostal">iPostal / Counter</button>
+            <button type="button" class="mode-btn" data-channel="counter" data-text="channel_counter">Post Office Counter</button>
+            <button type="button" class="mode-btn" data-channel="sevenEleven" data-text="channel_sevenEleven">7-Eleven Pickup</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="registeredLabel">Mail option</span>
+          <button id="registeredBtn" type="button" class="toggle-btn" aria-pressed="false" data-text="registeredBtn">Add Local Registered (+HK$15.5)</button>
+          <small class="muted" data-text="registeredHint"></small>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="gaugeTitle">Thickness &amp; Weight Thresholds</h2>
+        <span id="sortedDimsText" class="muted num" dir="ltr"></span>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="fitSvg" viewBox="0 0 640 164" role="img" aria-label="Thickness and weight threshold gauge"></svg>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy quote</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rate Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rateBasisHeading">Postage Schedule</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-schedule="rev2026" data-text="rateRev2026">Effective 13 Apr 2026 (Current)</button>
+        <button type="button" class="rule-btn" data-schedule="pre2026" data-text="ratePre2026">Before 13 Apr 2026 (Baseline)</button>
+      </div>
+      <p data-text="rateBasisNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=hk-hkpost-calc&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Hong Kong-specific app: UI supports Traditional Chinese (zh-TW / HK) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "Hongkong Post Local Rate",
+    "regionBadge": "HK Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rate Rules",
+    "close": "Close",
+    "heroLabel": "Lowest eligible postage",
+    "statusEligible": "Eligible",
+    "statusEcSaves": "EC-Get saves {diff}",
+    "statusEcOnly": "EC-Get only",
+    "statusOver": "Exceeds local limits",
+    "noMatchTitle": "Exceeds all checked limits",
+    "noMatchHint": "Try Post Office Counter EC-Get (up to 20 kg / 1.5 m) or reduce parcel size/weight.",
+    "svc_smallLetter": "Small Letter (P)",
+    "svc_largeLetter": "Large Letter (G)",
+    "svc_packet": "Packet (E)",
+    "svc_ecGet": "EC-Get (易寄取)",
+    "channel_ipostal": "iPostal / Counter",
+    "channel_counter": "Post Office Counter",
+    "channel_sevenEleven": "7-Eleven Pickup",
+    "postingPostbox": "Postbox or Counter",
+    "postingCounter": "Post Office / iPostal Kiosk (No street postbox)",
+    "cheapestBadge": "Cheapest",
+    "registeredTag": "+HK$15.5 Reg.",
+    "ecTrackedTag": "Tracked · Self-pickup",
+    "tierUpTo": "≤ {g}",
+    "reason_belowMinSize": "Min 90 × 140 mm",
+    "reason_overThick": "Thickness > {mm} mm",
+    "reason_overArea": "Exceeds {w} × {l} mm",
+    "reason_overWeight": "Weight > {g}",
+    "reason_overSum900": "L+W+H > 900 mm",
+    "reason_overLongest600": "Longest > 600 mm",
+    "reason_overLockerSize": "Exceeds 38 × 45 × 26 cm",
+    "reason_overLength1500": "Longest > 1.50 m",
+    "reason_overGirth3000": "L + Girth > 3.00 m",
+    "ecSmallTip": "Note: items under 500 g may need ≥305 mm side or padded envelope at counter.",
+    "presetsLabel": "Quick presets",
+    "preset_dl": "DL Envelope",
+    "preset_a4": "A4 Flat",
+    "preset_bubble": "Bubble Mailer",
+    "preset_box": "Parcel Box",
+    "weightLabel": "Weight (g)",
+    "dimsLabel": "Dimensions L × W × H (mm)",
+    "dimL": "Length",
+    "dimW": "Width",
+    "dimH": "Thick / H",
+    "ecChannelLabel": "EC-Get collection point",
+    "registeredLabel": "Mail option",
+    "registeredBtn": "Add Local Registered (+HK$15.5)",
+    "registeredHint": "Applies to Small/Large Letter & Packet; EC-Get already includes online tracking.",
+    "gaugeTitle": "Thickness & Weight Thresholds",
+    "gaugeThick": "Thickness",
+    "gaugeWeight": "Weight",
+    "gaugeSortedNote": "Sorted {dMax} × {dMid} × {dMin} mm · L+W+H {sum} mm",
+    "copySummary": "Copy quote",
+    "reset": "Reset",
+    "copied": "Postage quote copied.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Hong Kong 2025–2026 rates, eff. 13 Apr 2026 & EC-Get promo). Not official legal or financial advice.",
+    "rateBasisHeading": "Postage Schedule",
+    "rateRev2026": "Effective 13 Apr 2026 (Current)",
+    "ratePre2026": "Before 13 Apr 2026 (Baseline)",
+    "rateBasisNote": "Local Small Letter ($2.4 / $3.5), Large Letter ($4.3–$14.9), and Packet ($5.9–$48.4) reflect Hongkong Post's 13 Apr 2026 adjustment. EC-Get promo rates ($10 / $13 / $20 / $30 / $45) run through 31 Dec 2026.",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built specifically for Hong Kong domestic mail (HK). All calculations run 100% locally in your browser with zero uploads. Check Hongkong Post counter or EC-Ship before posting irregular shapes, rolls, or insured items.",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "Hongkong Post Local Rate ({schedule})\nItem: {dims} mm · {weight}\nBest option: {best} — {price}\n{posting}"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appTitle": "香港郵政本地郵費與易寄取",
+    "regionBadge": "香港適用",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明與費率依據",
+    "close": "關閉",
+    "heroLabel": "最平合資格郵費",
+    "statusEligible": "符合規格",
+    "statusEcSaves": "易寄取慳 {diff}",
+    "statusEcOnly": "僅適用易寄取",
+    "statusOver": "超出本地郵件上限",
+    "noMatchTitle": "超出目前渠道上限",
+    "noMatchHint": "可改選「郵政局櫃位」易寄取（最高 20 kg / 1.5 m）或縮減件積重量。",
+    "svc_smallLetter": "小型信件 (P)",
+    "svc_largeLetter": "大型信件 (G)",
+    "svc_packet": "郵包 (E)",
+    "svc_ecGet": "易寄取 (EC-Get)",
+    "channel_ipostal": "智郵站／郵政局",
+    "channel_counter": "郵政局櫃位",
+    "channel_sevenEleven": "7-Eleven 自提",
+    "postingPostbox": "可投街上郵箱或櫃位",
+    "postingCounter": "須於郵政局櫃位或智郵寄投寄（不可入街箱）",
+    "cheapestBadge": "最平",
+    "registeredTag": "含掛號 +HK$15.5",
+    "ecTrackedTag": "附追蹤 · 自取",
+    "tierUpTo": "≤ {g}",
+    "reason_belowMinSize": "小於 90 × 140 mm",
+    "reason_overThick": "厚度 > {mm} mm",
+    "reason_overArea": "大於 {w} × {l} mm",
+    "reason_overWeight": "重量 > {g}",
+    "reason_overSum900": "長闊高總和 > 900 mm",
+    "reason_overLongest600": "最長邊 > 600 mm",
+    "reason_overLockerSize": "超出智郵櫃 38 × 45 × 26 cm",
+    "reason_overLength1500": "最長邊 > 1.50 m",
+    "reason_overGirth3000": "長＋周長 > 3.00 m",
+    "ecSmallTip": "提示：少於 500 g 易寄取件如非大信封（≥305 mm），寄件時建議加用標準郵袋。",
+    "presetsLabel": "常見郵件預設",
+    "preset_dl": "標準信封",
+    "preset_a4": "A4 公文袋",
+    "preset_bubble": "氣泡郵袋",
+    "preset_box": "網購紙盒",
+    "weightLabel": "重量（克 g）",
+    "dimsLabel": "尺寸 長 × 闊 × 厚／高（mm）",
+    "dimL": "長",
+    "dimW": "闊",
+    "dimH": "厚／高",
+    "ecChannelLabel": "易寄取領件點",
+    "registeredLabel": "附加服務",
+    "registeredBtn": "加選本地掛號（+HK$15.5）",
+    "registeredHint": "適用於小型／大型信件及郵包；易寄取本身已包網上追蹤。",
+    "gaugeTitle": "厚度與重量門檻標尺",
+    "gaugeThick": "厚度",
+    "gaugeWeight": "重量",
+    "gaugeSortedNote": "實測排序 {dMax} × {dMid} × {dMin} mm · 長闊高總和 {sum} mm",
+    "copySummary": "複製報價",
+    "reset": "重設",
+    "copied": "已複製郵費報價。",
+    "copyFallback": "複製失敗，請直接在畫面上選取文字複製。",
+    "resetDone": "已重設為預設值。",
+    "undo": "復原",
+    "disclaimerShort": "僅供本機試算參考（2025–2026 年度、2026年4月13日生效香港郵政費率及易寄取優惠），非正式法律／稅務／財務意見。",
+    "rateBasisHeading": "費率版本",
+    "rateRev2026": "2026年4月13日起生效（現行）",
+    "ratePre2026": "2026年4月13日前（舊費率對照）",
+    "rateBasisNote": "小型信件（$2.4 / $3.5）、大型信件（$4.3–$14.9）及郵包（$5.9–$48.4）依香港郵政 2026年4月13日調整後本地郵費；易寄取推廣優惠（$10 / $13 / $20 / $30 / $45）有效期至 2026年12月31日。",
+    "regionHeading": "適用地區與免責聲明",
+    "regionNotice": "專為香港本地郵政（HK）小型／大型信件、郵包及易寄取設計。所有數值均於本機離線運算，絕不上傳。捲筒狀、不規則包裹或保價件請以郵政局櫃位實測為準。",
+    "share": "分享",
+    "shareCopied": "已複製連結。",
+    "shareFailed": "無法分享或複製連結。",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "summaryTemplate": "香港郵政本地郵費試算（{schedule}）\n郵件規格：{dims} mm · {weight}\n建議方式：{best} — {price}\n{posting}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const parts = String(tag).toLowerCase().replaceAll('_', '-').split('-').filter(Boolean);
+  const base = parts[0];
+  if (base === 'en') return 'en';
+  if (base === 'zh') {
+    if (parts.includes('cn') || parts.includes('sg') || parts.includes('hans')) return;
+    return 'zh-TW';
+  }
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+(function (root) {
+  const REGISTERED_FEE_HKD = 15.5;
+
+  const RATE_SCHEDULES = Object.freeze({
+    rev2026: Object.freeze({
+      id: 'rev2026',
+      effectiveDate: '2026-04-13',
+      smallLetter: Object.freeze([
+        { maxG: 30, price: 2.4 },
+        { maxG: 50, price: 3.5 }
+      ]),
+      largeLetter: Object.freeze([
+        { maxG: 50, price: 4.3 },
+        { maxG: 100, price: 5.6 },
+        { maxG: 250, price: 8.2 },
+        { maxG: 500, price: 14.9 }
+      ]),
+      packet: Object.freeze([
+        { maxG: 100, price: 5.9 },
+        { maxG: 250, price: 8.5 },
+        { maxG: 500, price: 15.8 },
+        { maxG: 1000, price: 30.4 },
+        { maxG: 2000, price: 48.4 }
+      ])
+    }),
+    pre2026: Object.freeze({
+      id: 'pre2026',
+      effectiveDate: '2022-09-26',
+      smallLetter: Object.freeze([
+        { maxG: 30, price: 2.2 },
+        { maxG: 50, price: 3.3 }
+      ]),
+      largeLetter: Object.freeze([
+        { maxG: 50, price: 4.1 },
+        { maxG: 100, price: 5.4 },
+        { maxG: 250, price: 7.9 },
+        { maxG: 500, price: 14.6 }
+      ]),
+      packet: Object.freeze([
+        { maxG: 100, price: 5.6 },
+        { maxG: 250, price: 8.2 },
+        { maxG: 500, price: 15.5 },
+        { maxG: 1000, price: 30.0 },
+        { maxG: 2000, price: 48.0 }
+      ])
+    })
+  });
+
+  const EC_GET_TIERS = Object.freeze({
+    ipostal: Object.freeze([
+      { maxG: 500, price: 10.0 },
+      { maxG: 2000, price: 13.0 },
+      { maxG: 5000, price: 20.0 },
+      { maxG: 10000, price: 30.0 },
+      { maxG: 20000, price: 45.0 }
+    ]),
+    counter: Object.freeze([
+      { maxG: 500, price: 10.0 },
+      { maxG: 2000, price: 13.0 },
+      { maxG: 5000, price: 20.0 },
+      { maxG: 10000, price: 30.0 },
+      { maxG: 20000, price: 45.0 }
+    ]),
+    sevenEleven: Object.freeze([
+      { maxG: 2000, price: 13.0 }
+    ])
+  });
+
+  const MAIL_LIMITS = Object.freeze({
+    minMidMm: 90,
+    minMaxMm: 140,
+    smallLetter: Object.freeze({ maxWeightG: 50, maxThickMm: 5, maxMidMm: 165, maxMaxMm: 245 }),
+    largeLetter: Object.freeze({ maxWeightG: 500, maxThickMm: 20, maxMidMm: 305, maxMaxMm: 381 }),
+    packet: Object.freeze({ maxWeightG: 2000, maxSumMm: 900, maxLongestMm: 600 }),
+    ecGet: Object.freeze({
+      ipostal: Object.freeze({ maxWeightG: 20000, dimsMm: [260, 380, 450] }),
+      counter: Object.freeze({ maxWeightG: 20000, maxLongestMm: 1500, maxLengthGirthMm: 3000 }),
+      sevenEleven: Object.freeze({ maxWeightG: 2000, dimsMm: [260, 380, 450] })
+    })
+  });
+
+  const PRESETS = Object.freeze({
+    dl: Object.freeze({ id: 'dl', lengthMm: 220, widthMm: 110, thicknessMm: 3, weightG: 20 }),
+    a4: Object.freeze({ id: 'a4', lengthMm: 297, widthMm: 210, thicknessMm: 8, weightG: 80 }),
+    bubble: Object.freeze({ id: 'bubble', lengthMm: 250, widthMm: 180, thicknessMm: 25, weightG: 180 }),
+    box: Object.freeze({ id: 'box', lengthMm: 240, widthMm: 180, thicknessMm: 120, weightG: 750 })
+  });
+
+  const DEFAULT_CONFIG = Object.freeze({
+    schemaVersion: 1,
+    weightG: 80,
+    lengthMm: 297,
+    widthMm: 210,
+    thicknessMm: 8,
+    ecChannel: 'ipostal',
+    registered: false,
+    rateSchedule: 'rev2026'
+  });
+
+  function clampNum(val, min, max, fallback) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, Math.round(n)));
+  }
+
+  function normalizeConfig(raw = {}) {
+    const ecChannel = raw.ecChannel === 'counter' || raw.ecChannel === 'sevenEleven'
+      ? raw.ecChannel : 'ipostal';
+    const rateSchedule = raw.rateSchedule === 'pre2026' ? 'pre2026' : 'rev2026';
+    return {
+      schemaVersion: 1,
+      weightG: clampNum(raw.weightG, 1, 25000, DEFAULT_CONFIG.weightG),
+      lengthMm: clampNum(raw.lengthMm, 1, 2000, DEFAULT_CONFIG.lengthMm),
+      widthMm: clampNum(raw.widthMm, 1, 2000, DEFAULT_CONFIG.widthMm),
+      thicknessMm: clampNum(raw.thicknessMm, 1, 1000, DEFAULT_CONFIG.thicknessMm),
+      ecChannel,
+      registered: Boolean(raw.registered),
+      rateSchedule
+    };
+  }
+
+  function lookupTierPrice(weightG, tiers) {
+    for (const tier of tiers) {
+      if (weightG <= tier.maxG) return { price: tier.price, tierMaxG: tier.maxG };
+    }
+    return null;
+  }
+
+  function roundMoney(value) {
+    return Math.round(value * 10) / 10;
+  }
+
+  function formatMoneyHKD(amount) {
+    if (!Number.isFinite(amount)) return '—';
+    return 'HK$' + amount.toFixed(1);
+  }
+
+  function evaluateStandardTier(id, dims, weightG, limits, tiers, registered) {
+    const { dMin, dMid, dMax, sumMm } = dims;
+    const reasons = [];
+    if (dMid < MAIL_LIMITS.minMidMm || dMax < MAIL_LIMITS.minMaxMm) {
+      reasons.push('belowMinSize');
+    }
+    if (id === 'packet') {
+      if (sumMm > limits.maxSumMm) reasons.push('overSum900');
+      if (dMax > limits.maxLongestMm) reasons.push('overLongest600');
+    } else {
+      if (dMin > limits.maxThickMm) reasons.push('overThick');
+      if (dMid > limits.maxMidMm || dMax > limits.maxMaxMm) reasons.push('overArea');
+    }
+    if (weightG > limits.maxWeightG) {
+      reasons.push('overWeight');
+    }
+
+    const eligible = reasons.length === 0;
+    const baseLookup = eligible ? lookupTierPrice(weightG, tiers) : null;
+    const basePrice = baseLookup ? baseLookup.price : null;
+    const addOn = registered && basePrice !== null ? REGISTERED_FEE_HKD : 0;
+    const totalPrice = basePrice !== null ? roundMoney(basePrice + addOn) : null;
+
+    return {
+      id,
+      eligible,
+      reasons,
+      basePrice,
+      registeredFee: addOn,
+      totalPrice,
+      tierMaxG: baseLookup ? baseLookup.tierMaxG : null
+    };
+  }
+
+  function evaluateEcGet(dims, weightG, channel) {
+    const { dMin, dMid, dMax, lengthPlusGirthMm } = dims;
+    const limits = MAIL_LIMITS.ecGet[channel] || MAIL_LIMITS.ecGet.ipostal;
+    const tiers = EC_GET_TIERS[channel] || EC_GET_TIERS.ipostal;
+    const reasons = [];
+
+    if (channel === 'counter') {
+      if (dMax > limits.maxLongestMm) reasons.push('overLength1500');
+      if (lengthPlusGirthMm > limits.maxLengthGirthMm) reasons.push('overGirth3000');
+    } else {
+      const [limMin, limMid, limMax] = limits.dimsMm;
+      if (dMin > limMin || dMid > limMid || dMax > limMax) {
+        reasons.push('overLockerSize');
+      }
+    }
+    if (weightG > limits.maxWeightG) {
+      reasons.push('overWeight');
+    }
+
+    const eligible = reasons.length === 0;
+    const lookup = eligible ? lookupTierPrice(weightG, tiers) : null;
+    const totalPrice = lookup ? lookup.price : null;
+    const smallItemTip = eligible && weightG < 500 &&
+      ((dMin <= 20 && dMax < 305) || (dMin > 20 && (dMid < 90 || dMax < 140)));
+
+    return {
+      id: 'ecGet',
+      channel,
+      eligible,
+      reasons,
+      smallItemTip,
+      basePrice: totalPrice,
+      registeredFee: 0,
+      totalPrice,
+      tierMaxG: lookup ? lookup.tierMaxG : null
+    };
+  }
+
+  function evaluateMailOptions(rawConfig = {}) {
+    const config = normalizeConfig(rawConfig);
+    const schedule = RATE_SCHEDULES[config.rateSchedule] || RATE_SCHEDULES.rev2026;
+    const sorted = [config.thicknessMm, config.widthMm, config.lengthMm].sort((a, b) => a - b);
+    const dims = {
+      dMin: sorted[0],
+      dMid: sorted[1],
+      dMax: sorted[2],
+      sumMm: sorted[0] + sorted[1] + sorted[2],
+      lengthPlusGirthMm: sorted[2] + 2 * (sorted[0] + sorted[1])
+    };
+
+    const smallLetter = evaluateStandardTier(
+      'smallLetter', dims, config.weightG, MAIL_LIMITS.smallLetter, schedule.smallLetter, config.registered
+    );
+    const largeLetter = evaluateStandardTier(
+      'largeLetter', dims, config.weightG, MAIL_LIMITS.largeLetter, schedule.largeLetter, config.registered
+    );
+    const packet = evaluateStandardTier(
+      'packet', dims, config.weightG, MAIL_LIMITS.packet, schedule.packet, config.registered
+    );
+    const ecGet = evaluateEcGet(dims, config.weightG, config.ecChannel);
+
+    const options = [smallLetter, largeLetter, packet, ecGet];
+    const eligibleOptions = options.filter(opt => opt.eligible && opt.totalPrice !== null);
+
+    let best = null;
+    if (eligibleOptions.length) {
+      // Tie-break favours standard street-postable letters/packets before counter EC-Get
+      best = eligibleOptions.reduce((acc, cur) => (cur.totalPrice < acc.totalPrice ? cur : acc));
+    }
+
+    // Compare cheapest standard mail vs EC-Get for actionable savings insight
+    const standardEligible = [smallLetter, largeLetter, packet].filter(o => o.eligible && o.totalPrice !== null);
+    const cheapestStandard = standardEligible.length
+      ? standardEligible.reduce((acc, cur) => (cur.totalPrice < acc.totalPrice ? cur : acc))
+      : null;
+
+    let savingsVsStandard = 0;
+    if (best && best.id === 'ecGet' && cheapestStandard) {
+      savingsVsStandard = roundMoney(cheapestStandard.totalPrice - best.totalPrice);
+    }
+
+    return {
+      config,
+      scheduleId: schedule.id,
+      effectiveDate: schedule.effectiveDate,
+      dims,
+      options,
+      byId: { smallLetter, largeLetter, packet, ecGet },
+      best,
+      cheapestStandard,
+      savingsVsStandard
+    };
+  }
+
+  const exported = {
+    REGISTERED_FEE_HKD,
+    RATE_SCHEDULES,
+    EC_GET_TIERS,
+    MAIL_LIMITS,
+    PRESETS,
+    DEFAULT_CONFIG,
+    normalizeConfig,
+    evaluateMailOptions,
+    formatMoneyHKD
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = exported;
+  } else {
+    root.HKPostCalc = exported;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'hk-hkpost-calc.language';
+const stateKey = 'hk-hkpost-calc.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const {
+  PRESETS,
+  DEFAULT_CONFIG,
+  normalizeConfig,
+  evaluateMailOptions,
+  formatMoneyHKD
+} = HKPostCalc;
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_CONFIG);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_CONFIG);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_CONFIG);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatWeight(grams) {
+  return grams >= 1000 ? +(grams / 1000).toFixed(2) + ' kg' : grams + ' g';
+}
+
+function formatReason(opt, t) {
+  if (!opt.reasons.length) {
+    if (opt.id === 'ecGet') return t.ecTrackedTag;
+    const base = t.tierUpTo.replace('{g}', formatWeight(opt.tierMaxG));
+    return opt.registeredFee > 0 ? base + ' · ' + t.registeredTag : base;
+  }
+  const r = opt.reasons[0];
+  if (r === 'belowMinSize') return t.reason_belowMinSize;
+  if (r === 'overThick') return t.reason_overThick.replace('{mm}', opt.id === 'smallLetter' ? '5' : '20');
+  if (r === 'overArea') return t.reason_overArea.replace('{w}', opt.id === 'smallLetter' ? '165' : '305').replace('{l}', opt.id === 'smallLetter' ? '245' : '381');
+  if (r === 'overWeight') {
+    const maxW = opt.id === 'smallLetter' ? 50 : opt.id === 'largeLetter' ? 500 : opt.id === 'packet' ? 2000 : (opt.channel === 'sevenEleven' ? 2000 : 20000);
+    return t.reason_overWeight.replace('{g}', formatWeight(maxW));
+  }
+  if (r === 'overSum900') return t.reason_overSum900;
+  if (r === 'overLongest600') return t.reason_overLongest600;
+  if (r === 'overLockerSize') return t.reason_overLockerSize;
+  if (r === 'overLength1500') return t.reason_overLength1500;
+  if (r === 'overGirth3000') return t.reason_overGirth3000;
+  return r;
+}
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderGauge(result, t) {
+  const svg = el('fitSvg');
+  if (!svg) return;
+  const nodes = [];
+  const { dMin } = result.dims;
+  const weightG = result.config.weightG;
+
+  // Row 1: Thickness gauge (0 - 30 mm focus, plus >20mm zone)
+  const padL = 96;
+  const barW = 516;
+  const thickStops = [
+    { mm: 0, x: 0 },
+    { mm: 5, x: 0.34, label: '5mm (P)' },
+    { mm: 20, x: 0.68, label: '20mm (G)' },
+    { mm: 260, x: 1.0, label: '260mm (iPostal)' }
+  ];
+  function mapThick(mm) {
+    if (mm <= 5) return (mm / 5) * 0.34;
+    if (mm <= 20) return 0.34 + ((mm - 5) / 15) * 0.34;
+    if (mm <= 260) return 0.68 + ((mm - 20) / 240) * 0.32;
+    return 1;
+  }
+
+  nodes.push(svgEl('text', { x: 16, y: 42, fill: '#5b665e', 'font-size': 12, 'font-weight': 600 }, t.gaugeThick));
+  nodes.push(svgEl('rect', { x: padL, y: 28, width: barW, height: 18, rx: 9, fill: '#ebe8dd' }));
+  nodes.push(svgEl('rect', { x: padL, y: 28, width: barW * 0.34, height: 18, rx: 9, fill: '#cfe2d7' }));
+  nodes.push(svgEl('rect', { x: padL + barW * 0.34, y: 28, width: barW * 0.34, height: 18, fill: '#e6eee9' }));
+
+  for (const s of thickStops.slice(1)) {
+    const sx = padL + s.x * barW;
+    nodes.push(svgEl('line', { x1: sx, y1: 24, x2: sx, y2: 50, stroke: '#9ea8a0', 'stroke-width': 1.2 }));
+    nodes.push(svgEl('text', { x: sx, y: 65, 'text-anchor': s.x === 1 ? 'end' : 'middle', fill: '#5b665e', 'font-size': 10.5 }, s.label));
+  }
+
+  const tx = padL + mapThick(dMin) * barW;
+  nodes.push(svgEl('circle', { cx: tx, cy: 37, r: 7.5, fill: dMin <= 20 ? '#2f5746' : '#9a5b13', stroke: '#fffef9', 'stroke-width': 2 }));
+  nodes.push(svgEl('text', { x: Math.min(padL + barW - 4, Math.max(padL + 16, tx)), y: 18, 'text-anchor': 'middle', fill: '#252f28', 'font-size': 11, 'font-weight': 700 }, dMin + ' mm'));
+
+  // Row 2: Weight gauge (piecewise log-friendly stops: 30g, 50g, 500g, 2kg, 20kg)
+  const wStops = [
+    { g: 30, x: 0.16, label: '30g' },
+    { g: 50, x: 0.30, label: '50g (P)' },
+    { g: 500, x: 0.56, label: '500g (G)' },
+    { g: 2000, x: 0.80, label: '2kg (E/7-11)' },
+    { g: 20000, x: 1.0, label: '20kg' }
+  ];
+  function mapWeight(g) {
+    let prevG = 0, prevX = 0;
+    for (const st of wStops) {
+      if (g <= st.g) return prevX + ((g - prevG) / (st.g - prevG)) * (st.x - prevX);
+      prevG = st.g;
+      prevX = st.x;
+    }
+    return 1;
+  }
+
+  nodes.push(svgEl('text', { x: 16, y: 120, fill: '#5b665e', 'font-size': 12, 'font-weight': 600 }, t.gaugeWeight));
+  nodes.push(svgEl('rect', { x: padL, y: 106, width: barW, height: 18, rx: 9, fill: '#ebe8dd' }));
+  nodes.push(svgEl('rect', { x: padL, y: 106, width: barW * 0.30, height: 18, rx: 9, fill: '#cfe2d7' }));
+  nodes.push(svgEl('rect', { x: padL + barW * 0.30, y: 106, width: barW * 0.26, height: 18, fill: '#e6eee9' }));
+
+  for (const s of wStops) {
+    const sx = padL + s.x * barW;
+    nodes.push(svgEl('line', { x1: sx, y1: 102, x2: sx, y2: 128, stroke: '#9ea8a0', 'stroke-width': 1.2 }));
+    nodes.push(svgEl('text', { x: sx, y: 144, 'text-anchor': s.x === 1 ? 'end' : 'middle', fill: '#5b665e', 'font-size': 10.5 }, s.label));
+  }
+
+  const wx = padL + mapWeight(weightG) * barW;
+  nodes.push(svgEl('circle', { cx: wx, cy: 115, r: 7.5, fill: weightG <= 2000 ? '#2f5746' : '#9a5b13', stroke: '#fffef9', 'stroke-width': 2 }));
+  nodes.push(svgEl('text', { x: Math.min(padL + barW - 4, Math.max(padL + 16, wx)), y: 96, 'text-anchor': 'middle', fill: '#252f28', 'font-size': 11, 'font-weight': 700 }, formatWeight(weightG)));
+
+  svg.replaceChildren(...nodes);
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'hk-hkpost-calc', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const result = evaluateMailOptions(state);
+  state = result.config;
+
+  const pill = el('statusPill');
+  if (!result.best) {
+    pill.dataset.status = 'over';
+    pill.textContent = t.statusOver;
+    el('bestPrice').textContent = '—';
+    el('bestService').textContent = t.noMatchTitle;
+    el('bestPosting').textContent = t.noMatchHint;
+    el('ecTipText').textContent = '';
+  } else {
+    const isEc = result.best.id === 'ecGet';
+    if (isEc && result.savingsVsStandard > 0) {
+      pill.dataset.status = 'ec';
+      pill.textContent = t.statusEcSaves.replace('{diff}', formatMoneyHKD(result.savingsVsStandard));
+    } else if (isEc && !result.cheapestStandard) {
+      pill.dataset.status = 'ec';
+      pill.textContent = t.statusEcOnly;
+    } else {
+      pill.dataset.status = 'ok';
+      pill.textContent = t.statusEligible;
+    }
+    el('bestPrice').textContent = formatMoneyHKD(result.best.totalPrice);
+    const channelSuffix = isEc ? ' · ' + t['channel_' + state.ecChannel] : '';
+    el('bestService').textContent = t['svc_' + result.best.id] + channelSuffix;
+    el('bestPosting').textContent = isEc ? t.postingCounter : t.postingPostbox;
+    el('ecTipText').textContent = isEc && result.byId.ecGet.smallItemTip ? t.ecSmallTip : '';
+  }
+
+  const cellMap = [
+    { opt: result.byId.smallLetter, priceId: 'priceSmall', noteId: 'noteSmall', badgeId: 'badgeSmall', tier: 'smallLetter' },
+    { opt: result.byId.largeLetter, priceId: 'priceLarge', noteId: 'noteLarge', badgeId: 'badgeLarge', tier: 'largeLetter' },
+    { opt: result.byId.packet, priceId: 'pricePacket', noteId: 'notePacket', badgeId: 'badgePacket', tier: 'packet' },
+    { opt: result.byId.ecGet, priceId: 'priceEc', noteId: 'noteEc', badgeId: 'badgeEc', tier: 'ecGet' }
+  ];
+  for (const item of cellMap) {
+    const card = document.querySelector(`[data-tier="${item.tier}"]`);
+    const isBest = Boolean(result.best && result.best.id === item.tier);
+    if (card) {
+      card.dataset.best = String(isBest);
+      card.dataset.eligible = String(item.opt.eligible);
+    }
+    el(item.priceId).textContent = item.opt.eligible ? formatMoneyHKD(item.opt.totalPrice) : '—';
+    el(item.noteId).textContent = formatReason(item.opt, t);
+    const badge = el(item.badgeId);
+    badge.hidden = !isBest;
+    if (isBest) badge.textContent = t.cheapestBadge;
+  }
+
+  // Sync active buttons
+  for (const btn of document.querySelectorAll('[data-preset]')) {
+    const p = PRESETS[btn.dataset.preset];
+    const match = p && p.weightG === state.weightG && p.lengthMm === state.lengthMm &&
+      p.widthMm === state.widthMm && p.thicknessMm === state.thicknessMm;
+    btn.setAttribute('aria-pressed', String(Boolean(match)));
+  }
+  for (const btn of document.querySelectorAll('[data-weight]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.weight) === state.weightG));
+  }
+  for (const btn of document.querySelectorAll('[data-channel]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.channel === state.ecChannel));
+  }
+  for (const btn of document.querySelectorAll('[data-schedule]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.schedule === state.rateSchedule));
+  }
+  el('registeredBtn').setAttribute('aria-pressed', String(state.registered));
+
+  // Sync inputs safely
+  const syncNum = (id, val) => {
+    const inp = el(id);
+    if (inp && document.activeElement !== inp) inp.value = String(val);
+  };
+  syncNum('weightInput', state.weightG);
+  syncNum('lenInput', state.lengthMm);
+  syncNum('widInput', state.widthMm);
+  syncNum('thickInput', state.thicknessMm);
+
+  el('sortedDimsText').textContent = t.gaugeSortedNote
+    .replace('{dMax}', String(result.dims.dMax))
+    .replace('{dMid}', String(result.dims.dMid))
+    .replace('{dMin}', String(result.dims.dMin))
+    .replace('{sum}', String(result.dims.sumMm));
+
+  renderGauge(result, t);
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function patchState(patch) {
+  state = normalizeConfig({ ...state, ...patch });
+  saveState();
+  render();
+}
+
+for (const btn of document.querySelectorAll('[data-preset]')) {
+  btn.onclick = () => {
+    const p = PRESETS[btn.dataset.preset];
+    if (!p) return;
+    patchState({
+      lengthMm: p.lengthMm,
+      widthMm: p.widthMm,
+      thicknessMm: p.thicknessMm,
+      weightG: p.weightG
+    });
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-weight]')) {
+  btn.onclick = () => patchState({ weightG: Number(btn.dataset.weight) });
+}
+
+for (const btn of document.querySelectorAll('[data-channel]')) {
+  btn.onclick = () => patchState({ ecChannel: btn.dataset.channel });
+}
+
+for (const btn of document.querySelectorAll('[data-schedule]')) {
+  btn.onclick = () => patchState({ rateSchedule: btn.dataset.schedule });
+}
+
+el('registeredBtn').onclick = () => patchState({ registered: !state.registered });
+
+el('weightDown').onclick = () => patchState({ weightG: Math.max(1, state.weightG - 10) });
+el('weightUp').onclick = () => patchState({ weightG: Math.min(25000, state.weightG + 10) });
+el('weightInput').oninput = () => {
+  const v = Number(el('weightInput').value);
+  if (Number.isFinite(v) && v >= 1) patchState({ weightG: v });
+};
+el('weightInput').onblur = () => { el('weightInput').value = String(state.weightG); };
+
+const wireDimInput = (id, key) => {
+  const inp = el(id);
+  inp.oninput = () => {
+    const v = Number(inp.value);
+    if (Number.isFinite(v) && v >= 1) patchState({ [key]: v });
+  };
+  inp.onblur = () => { inp.value = String(state[key]); };
+};
+wireDimInput('lenInput', 'lengthMm');
+wireDimInput('widInput', 'widthMm');
+wireDimInput('thickInput', 'thicknessMm');
+
+el('thickDown').onclick = () => patchState({ thicknessMm: Math.max(1, state.thicknessMm - 1) });
+el('thickUp').onclick = () => patchState({ thicknessMm: Math.min(1000, state.thicknessMm + 1) });
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const res = evaluateMailOptions(state);
+  const bestLabel = res.best
+    ? t['svc_' + res.best.id] + (res.best.id === 'ecGet' ? ' · ' + t['channel_' + state.ecChannel] : '')
+    : t.noMatchTitle;
+  const priceLabel = res.best ? formatMoneyHKD(res.best.totalPrice) : '—';
+  const postingLabel = res.best ? (res.best.id === 'ecGet' ? t.postingCounter : t.postingPostbox) : t.noMatchHint;
+  const text = t.summaryTemplate
+    .replace('{schedule}', state.rateSchedule === 'rev2026' ? t.rateRev2026 : t.ratePre2026)
+    .replace('{dims}', `${res.dims.dMax} × ${res.dims.dMid} × ${res.dims.dMin}`)
+    .replace('{weight}', formatWeight(state.weightG))
+    .replace('{best}', bestLabel)
+    .replace('{price}', priceLabel)
+    .replace('{posting}', postingLabel);
+
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_CONFIG);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>

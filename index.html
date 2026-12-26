@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Hongkong Post Local Rate — offline calculator for Hong Kong Small Letter, Large Letter, Packet, and EC-Get (易寄取) dimensions, weight, and 2025–2026 postage rates.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hongkong Post Local Rate">
+  <meta property="og:description" content="Calculate Hong Kong local Small Letter, Large Letter, Packet, and EC-Get postage rates by weight and dimensions offline.">
+  <title>Hongkong Post Local Rate</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">Hongkong Post Local Rate</strong>
+          <span class="region-badge" data-text="regionBadge">HK Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Lowest eligible postage</span>
+        <span id="statusPill" class="status-pill" data-status="ok">Eligible</span>
+      </div>
+      <div class="hero-metric">
+        <output id="bestPrice" dir="ltr">HK$5.6</output>
+        <span id="bestService" class="sub-metric">Large Letter (G)</span>
+      </div>
+      <div class="hero-foot">
+        <span id="bestPosting" class="muted">Postbox or Counter</span>
+        <strong id="ecTipText" class="muted"></strong>
+      </div>
+
+      <div class="tier-grid" id="tierGrid">
+        <article class="tier-cell" data-tier="smallLetter">
+          <div class="tier-top">
+            <span class="tier-name" data-text="svc_smallLetter">Small Letter (P)</span>
+            <span class="tier-badge" id="badgeSmall" hidden></span>
+          </div>
+          <strong class="tier-price num" id="priceSmall" dir="ltr">—</strong>
+          <small class="tier-note" id="noteSmall"></small>
+        </article>
+        <article class="tier-cell" data-tier="largeLetter">
+          <div class="tier-top">
+            <span class="tier-name" data-text="svc_largeLetter">Large Letter (G)</span>
+            <span class="tier-badge" id="badgeLarge" hidden></span>
+          </div>
+          <strong class="tier-price num" id="priceLarge" dir="ltr">—</strong>
+          <small class="tier-note" id="noteLarge"></small>
+        </article>
+        <article class="tier-cell" data-tier="packet">
+          <div class="tier-top">
+            <span class="tier-name" data-text="svc_packet">Packet (E)</span>
+            <span class="tier-badge" id="badgePacket" hidden></span>
+          </div>
+          <strong class="tier-price num" id="pricePacket" dir="ltr">—</strong>
+          <small class="tier-note" id="notePacket"></small>
+        </article>
+        <article class="tier-cell" data-tier="ecGet">
+          <div class="tier-top">
+            <span class="tier-name" data-text="svc_ecGet">EC-Get (易寄取)</span>
+            <span class="tier-badge" id="badgeEc" hidden></span>
+          </div>
+          <strong class="tier-price num" id="priceEc" dir="ltr">—</strong>
+          <small class="tier-note" id="noteEc"></small>
+        </article>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="presetsLabel">Quick presets</span>
+        <div class="preset-grid" role="group">
+          <button type="button" class="seg-btn" data-preset="dl">
+            <strong data-text="preset_dl">DL Envelope</strong>
+            <small dir="ltr">220×110×3 · 20g</small>
+          </button>
+          <button type="button" class="seg-btn" data-preset="a4">
+            <strong data-text="preset_a4">A4 Flat</strong>
+            <small dir="ltr">297×210×8 · 80g</small>
+          </button>
+          <button type="button" class="seg-btn" data-preset="bubble">
+            <strong data-text="preset_bubble">Bubble Mailer</strong>
+            <small dir="ltr">250×180×25 · 180g</small>
+          </button>
+          <button type="button" class="seg-btn" data-preset="box">
+            <strong data-text="preset_box">Parcel Box</strong>
+            <small dir="ltr">240×180×120 · 750g</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="weightInput" class="label" data-text="weightLabel">Weight (g)</label>
+        <div class="stepper">
+          <button id="weightDown" type="button" aria-label="-10g">−10</button>
+          <input id="weightInput" type="number" inputmode="numeric" min="1" max="25000" step="1" value="80">
+          <button id="weightUp" type="button" aria-label="+10g">+10</button>
+        </div>
+        <div class="quick-pills" role="group">
+          <button type="button" class="pill-sm" data-weight="25">25g</button>
+          <button type="button" class="pill-sm" data-weight="50">50g</button>
+          <button type="button" class="pill-sm" data-weight="100">100g</button>
+          <button type="button" class="pill-sm" data-weight="250">250g</button>
+          <button type="button" class="pill-sm" data-weight="500">500g</button>
+          <button type="button" class="pill-sm" data-weight="1000">1kg</button>
+          <button type="button" class="pill-sm" data-weight="2000">2kg</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="dimsLabel">Dimensions L × W × H (mm)</span>
+        <div class="dim-grid">
+          <label class="dim-box">
+            <span data-text="dimL">Length</span>
+            <input id="lenInput" type="number" inputmode="numeric" min="1" max="2000" step="1" value="297">
+          </label>
+          <label class="dim-box">
+            <span data-text="dimW">Width</span>
+            <input id="widInput" type="number" inputmode="numeric" min="1" max="2000" step="1" value="210">
+          </label>
+          <div class="dim-box">
+            <label for="thickInput" data-text="dimH">Thick / H</label>
+            <div class="mini-step">
+              <button id="thickDown" type="button" aria-label="-1mm">−</button>
+              <input id="thickInput" type="number" inputmode="numeric" min="1" max="1000" step="1" value="8">
+              <button id="thickUp" type="button" aria-label="+1mm">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="opt-grid">
+        <div class="field">
+          <span class="label" data-text="ecChannelLabel">EC-Get collection point</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-channel="ipostal" data-text="channel_ipostal">iPostal / Counter</button>
+            <button type="button" class="mode-btn" data-channel="counter" data-text="channel_counter">Post Office Counter</button>
+            <button type="button" class="mode-btn" data-channel="sevenEleven" data-text="channel_sevenEleven">7-Eleven Pickup</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="registeredLabel">Mail option</span>
+          <button id="registeredBtn" type="button" class="toggle-btn" aria-pressed="false" data-text="registeredBtn">Add Local Registered (+HK$15.5)</button>
+          <small class="muted" data-text="registeredHint"></small>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="gaugeTitle">Thickness &amp; Weight Thresholds</h2>
+        <span id="sortedDimsText" class="muted num" dir="ltr"></span>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="fitSvg" viewBox="0 0 640 164" role="img" aria-label="Thickness and weight threshold gauge"></svg>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy quote</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rate Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rateBasisHeading">Postage Schedule</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-schedule="rev2026" data-text="rateRev2026">Effective 13 Apr 2026 (Current)</button>
+        <button type="button" class="rule-btn" data-schedule="pre2026" data-text="ratePre2026">Before 13 Apr 2026 (Baseline)</button>
+      </div>
+      <p data-text="rateBasisNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="hk-hkpost-calc.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=hk-hkpost-calc&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
